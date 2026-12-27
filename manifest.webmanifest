@@ -1,0 +1,13 @@
+{
+  "name": "SESI CAXIAS NEWS - Jornal Escolar",
+  "short_name": "SESI CAXIAS NEWS",
+  "description": "Portal de notícias do SESI Caxias",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#111111",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "assets/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

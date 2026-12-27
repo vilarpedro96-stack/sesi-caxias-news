@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SESI CAXIAS NEWS - Jornal Escolar do SESI Caxias</title>
+  <meta name="description" content="SESI CAXIAS NEWS: jornal escolar do SESI Caxias. Notícias, matérias dos alunos, agenda escolar, vídeos e comunicados para a comunidade escolar.">
+  <meta name="keywords" content="SESI Caxias, SESI CAXIAS NEWS, jornal escolar, notícias escolares, interclasse 2026, agenda escolar, educação Caxias do Sul">
+  <meta name="author" content="SESI CAXIAS NEWS">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <meta name="theme-color" content="#111111">
+  <link rel="canonical" href="https://sesi-caxias-news.vercel.app/">
+
+  <!-- Favicon e ícone do app (mesma logo circular laranja do cabeçalho) -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Open Graph / compartilhamento em redes e busca -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SESI CAXIAS NEWS">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="SESI CAXIAS NEWS - Jornal Escolar do SESI Caxias">
+  <meta property="og:description" content="Notícias, agenda, vídeos e comunicados do SESI Caxias. Escola que informa, alunos que crescem.">
+  <meta property="og:url" content="https://sesi-caxias-news.vercel.app/">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&q=80&w=1200">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SESI CAXIAS NEWS - Jornal Escolar do SESI Caxias">
+  <meta name="twitter:description" content="Notícias, agenda, vídeos e comunicados do SESI Caxias.">
+
+  <!-- Dados estruturados (Schema.org) para mecanismos de busca e IAs -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "NewsMediaOrganization",
+    "name": "SESI CAXIAS NEWS",
+    "url": "https://sesi-caxias-news.vercel.app/",
+    "logo": "https://sesi-caxias-news.vercel.app/assets/favicon.svg",
+    "description": "Jornal escolar do SESI Caxias: notícias, agenda e vídeos para alunos, pais e professores.",
+    "sameAs": ["https://www.instagram.com/sesicaxiasnews/"],
+    "email": "sesicaxiasnews@hotmail.com"
+  }
+  </script>
+
+  <!-- Tema salvo (antes do CSS para evitar piscada) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('sesi-theme');
+        var isDark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (isDark) document.documentElement.classList.add('dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Folhas de estilo (separadas por responsabilidade para facilitar manutenção) -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/sections.css">
+  <link rel="stylesheet" href="css/views.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- ==================== CABEÇALHO ==================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" id="brand-link" aria-label="SESI CAXIAS NEWS - Início">
+        <!-- Logotipo vetorial SESI CAXIAS (foto de perfil circular ao lado do nome, estilo Instagram) -->
+        <svg class="brand-logo avatar" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="sesiOrangeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FB923C"/>
+              <stop offset="50%" stop-color="#F97316"/>
+              <stop offset="100%" stop-color="#EA580C"/>
+            </linearGradient>
+            <radialGradient id="sesiGlow" cx="30%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#FDBA74" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#F97316" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#C2410C" stop-opacity="1"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#sesiGlow)"/>
+          <circle cx="100" cy="100" r="95" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.9"/>
+          <ellipse cx="100" cy="100" rx="82" ry="32" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="6 4" stroke-opacity="0.5" transform="rotate(-25 100 100)"/>
+          <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="48" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">SESI</text>
+          <rect x="42" y="126" width="116" height="24" rx="12" fill="#FFFFFF"/>
+          <text x="100" y="142" text-anchor="middle" fill="#C2410C" font-size="13" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2.5">CAXIAS</text>
+          <circle cx="152" cy="74" r="5" fill="#FFEDD5"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">SESI CAXIAS NEWS</span>
+          <span class="brand-tagline">ESCOLA QUE INFORMA</span>
+        </div>
+      </a>
+
+      <!-- Navegação desktop -->
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button class="nav-link" data-nav="inicio">Início</button>
+        <button class="nav-link" data-nav="agenda">
+          <svg class="red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Agenda
+        </button>
+        <button class="nav-link" data-nav="videos">
+          <svg class="red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+          Vídeos
+        </button>
+        <button class="theme-toggle" id="theme-toggle" type="button" title="Alternar tema claro e escuro" aria-label="Alternar tema claro e escuro">
+          <span id="theme-icon"></span>
+          <span id="theme-label">Escuro</span>
+        </button>
+        <button class="btn-admin" data-nav="admin" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Área Admin
+        </button>
+      </nav>
+
+      <!-- Ações mobile: tema + menu -->
+      <div class="header-mobile-actions">
+        <button class="theme-toggle mobile-theme" id="theme-toggle-mobile" type="button" aria-label="Alternar tema claro e escuro">
+          <span id="theme-icon-mobile"></span>
+        </button>
+        <button class="hamburger" id="hamburger" type="button" aria-label="Abrir menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu mobile -->
+    <div class="mobile-menu" id="mobile-menu">
+      <button class="nav-link" data-nav="inicio">Início</button>
+      <button class="nav-link" data-nav="agenda">
+        <svg class="red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Agenda
+      </button>
+      <button class="nav-link" data-nav="videos">
+        <svg class="red" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+        Vídeos
+      </button>
+      <div class="mobile-actions">
+        <button class="btn-admin" data-nav="admin" type="button">Área Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTEÚDO DINÂMICO (renderizado pelo JS) ==================== -->
+  <main id="app"></main>
+
+  <!-- ==================== RODAPÉ ==================== -->
+  <footer class="site-footer" id="main-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <svg class="brand-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <circle cx="100" cy="100" r="96" fill="url(#sesiGlow)"/>
+            <circle cx="100" cy="100" r="95" stroke="#FFFFFF" stroke-width="4" stroke-opacity="0.9"/>
+            <ellipse cx="100" cy="100" rx="82" ry="32" stroke="#FFFFFF" stroke-width="2.5" stroke-dasharray="6 4" stroke-opacity="0.5" transform="rotate(-25 100 100)"/>
+            <text x="100" y="108" text-anchor="middle" fill="#FFFFFF" font-size="48" font-weight="900" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2">SESI</text>
+            <rect x="42" y="126" width="116" height="24" rx="12" fill="#FFFFFF"/>
+            <text x="100" y="142" text-anchor="middle" fill="#C2410C" font-size="13" font-weight="800" font-family="system-ui, -apple-system, sans-serif" letter-spacing="2.5">CAXIAS</text>
+            <circle cx="152" cy="74" r="5" fill="#FFEDD5"/>
+          </svg>
+          <div>
+            <h2>SESI CAXIAS NEWS</h2>
+            <p class="footer-quote">"Escola que informa, Alunos que crescem"</p>
+            <a class="footer-contact" href="mailto:sesicaxiasnews@hotmail.com" title="Dúvidas e Sugestões: sesicaxiasnews@hotmail.com">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+              <span>Dúvidas e Sugestões: <strong>sesicaxiasnews@hotmail.com</strong></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Redes sociais (apenas Instagram, link oficial da escola) -->
+        <div class="footer-socials">
+          <a class="social-btn instagram-btn" href="https://www.instagram.com/sesicaxiasnews/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @sesicaxiasnews" title="Instagram: @sesicaxiasnews">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+          </a>
+          <a class="footer-insta-link" href="https://www.instagram.com/sesicaxiasnews/" target="_blank" rel="noopener noreferrer">@sesicaxiasnews</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footer-year">2026</span> Sesi Caxias News. Todos os direitos reservados.</span>
+        <div class="footer-links">
+          <button data-nav="inicio">Início</button>
+          <button data-nav="agenda">Agenda</button>
+          <button data-nav="videos">Vídeos</button>
+          <button data-nav="admin">Área Admin</button>
+          <a href="mailto:sesicaxiasnews@hotmail.com">Contato</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal genérico (vídeos) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button class="modal-close" id="modal-close" type="button" aria-label="Fechar">&times;</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Notificações toast -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Configuração, cliente Supabase, dados editáveis + lógica da aplicação -->
+  <script src="js/config.js"></script>
+  <script src="js/cloud.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+/* ==========================================
+   SESI CAXIAS NEWS - Responsividade
+   ========================================== */
+
+/* Tablet */
+@media (max-width: 960px) {
+  .main-nav { gap: 16px; }
+  .nav-link { font-size: 13px; }
+  .brand-name { font-size: 22px; }
+  .brand-logo { width: 54px; height: 54px; flex-basis: 54px; }
+  .news-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .agenda-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .videos-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .related-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+/* Celular */
+@media (max-width: 768px) {
+  .container { padding: 0 16px; }
+  .header-inner { min-height: 70px; gap: 10px; }
+  .brand-name { font-size: 18px; letter-spacing: 0; }
+  .brand-tagline { font-size: 9px; letter-spacing: 1.4px; margin-top: 4px; }
+  .brand-logo { width: 46px; height: 46px; flex-basis: 46px; }
+  .main-nav { display: none; }
+  .header-mobile-actions { display: flex; }
+  .hamburger { display: inline-flex; margin-left: 0; }
+
+  .hero-slide { height: 440px; }
+  .hero-content { padding-bottom: 56px; }
+  .hero-arrow { width: 36px; height: 36px; }
+  .hero-arrow.prev { left: 10px; }
+  .hero-arrow.next { right: 10px; }
+  .hero-dots { bottom: 14px; }
+  .hero-excerpt { font-size: 14px; -webkit-line-clamp: 3; }
+
+  .news-section { padding-top: 40px; padding-bottom: 40px; }
+  .news-grid, .agenda-grid, .quick-grid, .videos-grid,
+  .full-list, .related-grid, .form-row { grid-template-columns: 1fr; }
+  .category-filters { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; scrollbar-width: none; }
+  .category-filters::-webkit-scrollbar { display: none; }
+
+  .agenda-section, .quick-section, .videos-section { padding: 44px 0; }
+  .footer-top { flex-direction: column; align-items: flex-start; }
+  .footer-brand h2 { font-size: 22px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; }
+
+  .article-subtitle { font-size: 16px; }
+  .article-body { font-size: 16px; }
+  .login-card, .admin-shell { padding: 22px; }
+  .admin-item { flex-wrap: wrap; }
+  .admin-item-actions { width: 100%; }
+  .toast-container { left: 16px; right: 16px; bottom: 16px; }
+}

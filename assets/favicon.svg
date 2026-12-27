@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="g" cx="30%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="50%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </radialGradient>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="url(#g)"/>
+  <circle cx="100" cy="100" r="95" stroke="#FFF" stroke-width="4" stroke-opacity=".9"/>
+  <ellipse cx="100" cy="100" rx="82" ry="32" stroke="#FFF" stroke-width="2.5" stroke-dasharray="6 4" stroke-opacity=".5" transform="rotate(-25 100 100)"/>
+  <text x="100" y="108" text-anchor="middle" fill="#FFF" font-size="48" font-weight="900" font-family="system-ui,Arial,sans-serif" letter-spacing="2">SESI</text>
+  <rect x="42" y="126" width="116" height="24" rx="12" fill="#FFF"/>
+  <text x="100" y="142" text-anchor="middle" fill="#C2410C" font-size="13" font-weight="800" font-family="system-ui,Arial,sans-serif" letter-spacing="2.5">CAXIAS</text>
+  <circle cx="152" cy="74" r="5" fill="#FFEDD5"/>
+</svg>
