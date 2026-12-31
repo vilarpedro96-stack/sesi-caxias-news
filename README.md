@@ -36,7 +36,7 @@ Jornal escolar do SESI Caxias em **HTML + CSS + JavaScript puro** (sem build), c
 
 ```
 index.html                          -> head SEO, favicon, estrutura e carga dos scripts
-robots.txt                          -> libera Google/Bing/bots de IA + IndexNow + sitemap
+robots.txt                          -> libera Google/Bing/bots de IA + sitemap
 sitemap.xml                         -> URLs do site
 manifest.webmanifest                -> ícone/APP
 assets/favicon.svg                  -> favicon (logo circular laranja)
