@@ -22,6 +22,7 @@ Jornal escolar do SESI Caxias em **HTML + CSS + JavaScript puro** (sem build), c
 - E-mail: `admin@sesi.org.br`
 - Senha inicial: `sesi2026`
 - Alterar senha: **Área Admin → Configurações → Nova senha** (Supabase Auth, mínimo 6 caracteres).
+- **Adicionar/remover administradores:** **Área Admin → Configurações → Administradores do painel**. Só a conta principal (`admin@sesi.org.br`, definida em `site_config.admin_email`) pode criar ou remover contas; os novos administradores entram com e-mail e senha próprios e podem editar notícias, agenda, vídeos e imagens. A validação de permissão é feita por RPCs `SECURITY DEFINER` no banco (`admin_list`, `admin_add`, `admin_remove`), não no navegador.
 
 ## Como adicionar uma notícia nova
 

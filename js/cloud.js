@@ -133,6 +133,20 @@ window.SESI_CLOUD = (function () {
     return data;
   }
 
+  /* ---------- Gestão de administradores (RPC protegida no banco) ----------
+     Somente o e-mail principal (site_config.admin_email) pode chamar estas
+     funções; a checagem é feita no próprio banco, nunca no navegador. */
+  async function rpc(fn, args) {
+    return request('/rest/v1/rpc/' + encodeURIComponent(fn), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(args || {})
+    });
+  }
+  function listAdmins() { return rpc('admin_list'); }
+  function addAdmin(email, password) { return rpc('admin_add', { p_email: email, p_password: password }); }
+  function removeAdmin(email) { return rpc('admin_remove', { p_email: email }); }
+
   /* ---------- Upload de imagem para o Storage público ---------- */
   function fileToJpegBlob(file, maxWidth, quality) {
     return new Promise((resolve, reject) => {
@@ -179,6 +193,7 @@ window.SESI_CLOUD = (function () {
     isEnabled, isLoggedIn, getAdminEmail, token,
     select, upsert, remove,
     login, logout, refreshSession, updatePassword,
+    listAdmins, addAdmin, removeAdmin,
     fileToJpegBlob, uploadImage
   };
 })();

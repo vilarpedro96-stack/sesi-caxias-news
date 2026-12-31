@@ -86,8 +86,14 @@
     adminTab: 'noticias',
     adminEditingId: null,
     adminForm: null, // { cover, inlineImages: [] }
+    admins: [],
     loggedIn: D.isLoggedIn()
   };
+
+  /* O e-mail principal é o único autorizado a gerenciar contas de admin */
+  function isMasterAdmin() {
+    return (D.getAdminEmail() || '').toLowerCase() === (D.getConfig().adminEmail || '').toLowerCase();
+  }
 
   let heroTimer = null;
 
@@ -533,6 +539,39 @@
       toast('Você saiu do painel.');
     });
     if (state.adminEditingId !== null && state.adminTab === 'noticias') bindNewsForm();
+    if (state.adminTab === 'config') loadAdmins();
+  }
+
+  /* Carrega a lista de contas com acesso ao painel (via RPC protegida) */
+  async function loadAdmins() {
+    const box = document.getElementById('admins-list');
+    if (!box || !D.isCloudOnline()) {
+      if (box) box.innerHTML = '<p class="form-hint">Lista disponível apenas com o banco conectado.</p>';
+      return;
+    }
+    box.innerHTML = '<p class="form-hint">Carregando administradores...</p>';
+    try {
+      state.admins = await D.listAdmins();
+      renderAdminsList();
+    } catch (err) {
+      box.innerHTML = `<p class="form-hint">${escapeHtml(err.message || 'Não foi possível carregar a lista.')}</p>`;
+    }
+  }
+
+  function renderAdminsList() {
+    const box = document.getElementById('admins-list');
+    if (!box) return;
+    const master = (D.getConfig().adminEmail || '').toLowerCase();
+    if (!state.admins.length) { box.innerHTML = '<p class="form-hint">Nenhum administrador encontrado.</p>'; return; }
+    box.innerHTML = `<div class="admin-list" style="margin-top:12px">${state.admins.map(a => {
+      const principal = (a.email || '').toLowerCase() === master;
+      return `<div class="admin-item">
+        <div class="admin-item-info"><strong>${escapeHtml(a.email)}</strong><span>${principal ? 'Administrador principal' : 'Administrador'} • desde ${escapeHtml(String(a.created_at || '').slice(0, 10).split('-').reverse().join('/'))}</span></div>
+        <div class="admin-item-actions">${principal
+          ? '<span class="form-hint">Principal</span>'
+          : `<button class="btn btn-danger btn-sm" type="button" data-remove-admin="${escapeHtml(a.email)}">Remover</button>`}</div>
+      </div>`;
+    }).join('')}</div>`;
   }
 
   /* ---------- Admin: lista de notícias ---------- */
@@ -904,6 +943,20 @@
         <button class="btn btn-primary-solid" type="submit">Salvar configurações</button>
       </form>
       <hr style="border:none;border-top:1px solid var(--border);margin:28px 0">
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Administradores do painel</h3>
+      ${isMasterAdmin() ? `
+        <p class="form-hint" style="margin-bottom:12px">Adicione mais pessoas com acesso para editar notícias, agenda, vídeos e imagens. Somente o administrador principal (<strong>${escapeHtml(cfg.adminEmail)}</strong>) pode adicionar ou remover contas.</p>
+        <form id="admin-add-form" style="max-width:640px">
+          <div class="form-success" id="admin-add-success"></div>
+          <div class="form-error" id="admin-add-error"></div>
+          <div class="form-group"><label>E-mail do novo administrador</label><input class="form-control" id="new-admin-email" type="email" placeholder="ex: redacao@sesi.org.br" required></div>
+          <div class="form-group"><label>Senha inicial (mínimo 6 caracteres)</label><input class="form-control" id="new-admin-pass" type="password" autocomplete="new-password" minlength="6" required></div>
+          <button class="btn btn-primary-solid" type="submit">Adicionar administrador</button>
+        </form>
+        <div id="admins-list" style="max-width:640px"></div>` : `
+        <p class="form-hint">Você tem acesso editorial. Para adicionar ou remover administradores, entre com a conta principal <strong>${escapeHtml(cfg.adminEmail)}</strong>.</p>
+        <div id="admins-list" style="max-width:640px"></div>`}
+      <hr style="border:none;border-top:1px solid var(--border);margin:28px 0">
       <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Backup e restauração</h3>
       <p class="form-hint" style="margin-bottom:14px">As publicações ficam no banco Supabase e aparecem iguais para todos os visitantes. Você também pode exportar um backup JSON para guardar uma cópia local.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -969,6 +1022,13 @@
     }
     const adminTab = e.target.closest('[data-admin-tab]');
     if (adminTab) { state.adminTab = adminTab.dataset.adminTab; state.adminEditingId = null; state.adminForm = null; renderAdminPanel(); return; }
+    const removeAdminBtn = e.target.closest('[data-remove-admin]');
+    if (removeAdminBtn && confirm('Remover o acesso de ' + removeAdminBtn.dataset.removeAdmin + ' ao painel?')) {
+      D.removeAdmin(removeAdminBtn.dataset.removeAdmin)
+        .then(() => { loadAdmins(); toast('Administrador removido.'); })
+        .catch(err => toast(err.message || 'Erro ao remover administrador.'));
+      return;
+    }
 
     if (e.target.closest('#btn-new-event')) { document.getElementById('event-editor').style.display = 'block'; return; }
     if (e.target.closest('#ev-cancel')) { document.getElementById('event-editor').style.display = 'none'; return; }
@@ -1057,6 +1117,29 @@
           ok.textContent = 'Configurações salvas no banco de dados!'; ok.classList.add('show');
           toast('Configurações salvas no banco!', 'success');
         } catch (err) { toast(err.message || 'Erro ao salvar configurações.'); }
+      })();
+    } else if (e.target.id === 'admin-add-form') {
+      e.preventDefault();
+      const email = document.getElementById('new-admin-email').value.trim();
+      const pass = document.getElementById('new-admin-pass').value;
+      const err = document.getElementById('admin-add-error');
+      const ok = document.getElementById('admin-add-success');
+      const btn = e.target.querySelector('[type="submit"]');
+      err.classList.remove('show'); ok.classList.remove('show');
+      if (pass.length < 6) { err.textContent = 'A senha deve ter no mínimo 6 caracteres.'; err.classList.add('show'); return; }
+      btn.disabled = true; btn.textContent = 'Adicionando...';
+      (async () => {
+        try {
+          await D.addAdmin(email, pass);
+          e.target.reset();
+          ok.textContent = `Administrador ${email} criado! Ele já pode entrar no painel com este e-mail e senha.`;
+          ok.classList.add('show');
+          toast('Novo administrador adicionado!', 'success');
+          await loadAdmins();
+        } catch (error) {
+          err.textContent = error.message || 'Não foi possível adicionar o administrador.';
+          err.classList.add('show');
+        } finally { btn.disabled = false; btn.textContent = 'Adicionar administrador'; }
       })();
     }
   });

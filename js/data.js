@@ -236,7 +236,9 @@ window.SESI_DATA = (function () {
     getNews, setNews, getEvents, setEvents, getVideos, setVideos,
     getConfig, setConfig, resetAll, load, save,
     login: C.login, logout: C.logout, isLoggedIn: C.isLoggedIn,
-    updatePassword: C.updatePassword, uploadImage: D_uploadImage
+    getAdminEmail: C.getAdminEmail, updatePassword: C.updatePassword,
+    listAdmins: C.listAdmins, addAdmin: C.addAdmin, removeAdmin: C.removeAdmin,
+    uploadImage: D_uploadImage
   };
 
   /* Envia imagem para o Supabase Storage; se estiver offline, usa data URL local */
