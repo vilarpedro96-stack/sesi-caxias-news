@@ -1,51 +1,65 @@
 # SESI CAXIAS NEWS — Portal Escolar
 
-Cópia funcional e responsiva do jornal escolar, feita em **HTML + CSS + JavaScript puro** (sem dependências ou build).
+Jornal escolar do SESI Caxias em **HTML + CSS + JavaScript puro** (sem build), com backend no **Supabase**, hospedagem na **Vercel**, repositório no **GitHub**, favicon e SEO preparado para Google, Bing/Edge e buscadores de IA.
 
-## Como abrir
+- Site: https://sesi-caxias-news.vercel.app/
+- GitHub: https://github.com/vilarpedro96-stack/sesi-caxias-news
+- Supabase: `ivpxcsoqvtuhuxfdplzf` (região `sa-east-1`)
+- Painel Admin: `https://sesi-caxias-news.vercel.app/#/admin`
 
-- Abra `index.html` no navegador, **ou**
--Execute `python -m http.server 8000` dentro desta pasta e acesse `http://localhost:8000`
--Para publicar na Vercel: arraste esta pasta para um novo projeto (ou `vercel`), sem precisar de configuração extra — as rotas usam `#` (hash).
+## Como funciona o backend
 
-## Onde editar os dados iniciais
+- `js/config.js`: URL e chave **pública** do Supabase (segurança feita por RLS no banco, nunca coloque a `service_role` no site).
+- `js/cloud.js`: cliente REST (Select/Upsert/Delete), Supabase Auth (login do admin) e Supabase Storage (upload das fotos no bucket público `media`).
+- `js/data.js`: dados iniciais (`CONFIG`, `CATEGORIES`, `SEED_NEWS`, `SEED_EVENTS`, `SEED_VIDEOS`) + sincronização com o banco. O `localStorage` é apenas cópia offline; **o banco é a fonte da verdade** e todos os visitantes veem o mesmo conteúdo.
+- `js/app.js`: rotas (`#/`, `#/noticia/<id>`, `#/agenda`, `#/videos`, `#/admin`), renderização, painel e metatags dinâmicas por página.
+- `supabase/schema.sql`: schema completo (tabelas `news`, `events`, `videos`, `site_config`, RLS e bucket `media`) para recriar o banco se necessário.
 
-Arquivo **`js/data.js`**:
-- `CONFIG`: e-mail, link do Portal do Aluno, Instagram (`https://www.instagram.com/sesicaxiasnews/`) e acesso inicial do admin
-- `CATEGORIES`: categorias de notícias
-- `SEED_NEWS`: notícias (por enquanto apenas a matéria do Interclasse 2026)
-- `SEED_EVENTS`: agenda escolar (vazia até o início do ano letivo)
-- `SEED_VIDEOS`: vídeos e transmissões (vazio)
+> **Importante (plano gratuito do Supabase):** projetos inativos são pausados automaticamente. Se o site parar de carregar dados do banco, reative o projeto no painel do Supabase (ou peço para reativar por MCP). Enquanto estiver pausado, o site continua abrindo com a cópia local de segurança.
 
-Depois de editar, recarregue a página. As alterações feitas no Painel Admin ficam salvas no `localStorage` do navegador e têm prioridade sobre os dados iniciais. Para voltar aos dados de `js/data.js`, use **Configurações → Restaurar dados originais**.
+## Credenciais do painel
 
-## Como adicionar uma notícia nova (Painel Admin)
+- E-mail: `admin@sesi.org.br`
+- Senha inicial: `sesi2026`
+- Alterar senha: **Área Admin → Configurações → Nova senha** (Supabase Auth, mínimo 6 caracteres).
 
-1. Clique em **Área Admin** no menu e entre com:
-   - E-mail: `admin@sesi.org.br`
-   - Senha: `sesi2026`
-   (podem ser alterados em **Configurações**)
+## Como adicionar uma notícia nova
+
+1. Abra **Área Admin** no menu e entre com as credenciais acima.
 2. Clique em **Nova Notícia**.
 3. Preencha título, categoria, data, resumo e texto completo.
-4. **Foto de capa (obrigatória):** clique na área "Foto de Capa" e escolha o arquivo de imagem do computador (ou arraste a imagem para a área). O site não permite publicar sem ela.
-5. **Fotos dentro do texto (opcionais):** clique na área "Fotos dentro do texto" e selecione uma ou mais imagens. Você pode:
-   - clicar em **Inserir no texto** na miniatura para colocar a foto no ponto exato do texto (marcador `[[foto:1]]`), ou
-   - não inserir nada: as fotos aparecem automaticamente no final da matéria, ou
-   - não enviar nenhuma foto interna e publicar só com texto.
-6. Clique em **Publicar notícia**.
+4. **Foto de capa (obrigatória):** escolha ou arraste a imagem. Ela é enviada para o Storage (`media/noticias/...`) e a URL pública é gravada no banco. Não é possível publicar sem capa.
+5. **Fotos dentro do texto (opcionais):** envie uma ou mais imagens e clique em **Inserir no texto** no ponto desejado (marcador `[[foto:N]]`), ou deixe que apareçam no fim da matéria, ou publique só com texto.
+6. Clique em **Publicar notícia** — a gravação acontece no Supabase.
 
 ## Organização dos arquivos
 
 ```
-index.html          -> estrutura (cabeçalho, rodapé, modal)
-css/style.css       -> variáveis de cores/tema, base e cabeçalho
-css/sections.css    -> capa, notícias, agenda, acesso rápido, vídeos, rodapé
-css/views.css       -> páginas internas, formulários e painel admin
-css/responsive.css  -> tablet e celular
-js/data.js          -> TODOS os textos, notícias, agenda e vídeos editáveis
-js/app.js           -> rotas, filtros, busca, carrossel e lógica do painel
+index.html                          -> head SEO, favicon, estrutura e carga dos scripts
+robots.txt                          -> libera Google/Bing/bots de IA + IndexNow + sitemap
+sitemap.xml                         -> URLs do site
+manifest.webmanifest                -> ícone/APP
+assets/favicon.svg                  -> favicon (logo circular laranja)
+sesi-caxias-news-8f3a91c2e7b4.txt   -> chave IndexNow na raiz
+css/style.css                       -> cores/tema, base e cabeçalho
+css/sections.css                    -> capa, notícias, agenda, acesso rápido, vídeos, rodapé
+css/views.css                       -> páginas internas, formulários e painel admin
+css/responsive.css                  -> tablet e celular
+js/config.js                        -> URL/chave pública do Supabase
+js/cloud.js                         -> REST + Auth + Storage
+js/data.js                          -> textos iniciais e sincronização com o banco
+js/app.js                           -> rotas, filtros, busca e painel
+supabase/schema.sql                 -> SQL do banco (referência)
 ```
+
+## Publicação (ordem correta)
+
+1. **Supabase**: criar projeto, executar `supabase/schema.sql`, criar usuário admin em Authentication → Users, verificar bucket `media` público.
+2. **GitHub**: repositório `vilarpedro96-stack/sesi-caxias-news` (público) com todos os arquivos na branch `main`.
+3. **Vercel**: projeto `sesi-caxias-news` importado do GitHub, **Framework Preset = Other** (sem build), env vars `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_STORAGE_BUCKET`, deploy de `main` → `https://sesi-caxias-news.vercel.app/`.
+4. **Favicon + SEO**: `assets/favicon.svg` no `<head>`, `robots.txt`, `sitemap.xml`, metatags OG/Twitter/JSON-LD e `<meta name="google-site-verification">`.
+5. **Indexação**: Google Search Console (propriedade verificada por metatag, sitemap enviado e processado), IndexNow enviado com sucesso (Bing/Edge/Copilot), robots liberando `GPTBot`, `ChatGPT-User`, `ClaudeBot`, `PerplexityBot`, `Bingbot`. Para ver o site no Bing Webmaster Tools, faça login com a conta Google em https://www.bing.com/webmasters/ e importe a propriedade do Search Console.
 
 ## Backup
 
-No painel: **Configurações → Exportar backup (.json)** salva todas as notícias (incluindo imagens enviadas por arquivo). Use **Importar backup** para restaurar em outro navegador/computador.
+**Área Admin → Configurações → Exportar backup (.json)** baixa todas as notícias (com URLs das imagens no Storage). Use **Importar backup** para restaurar e sincronizar com o banco.

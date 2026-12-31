@@ -23,6 +23,6 @@ User-agent: Bingbot
 Allow: /
 
 # IndexNow (Bing / ChatGPT search / Yandex)
-IndexNow: https://sesi-caxias-news.vercel.app/indexnow/sesi-caxias-news-8f3a91c2e7b4.txt
+IndexNow: https://sesi-caxias-news.vercel.app/sesi-caxias-news-8f3a91c2e7b4.txt
 
 Sitemap: https://sesi-caxias-news.vercel.app/sitemap.xml
