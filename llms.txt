@@ -1,0 +1,24 @@
+# SESI CAXIAS NEWS
+
+> Jornal escolar do SESI Caxias. Site: https://sesi-caxias-news.vercel.app/
+> Slogan: "Escola que informa, Alunos que crescem"
+
+Este é o portal oficial de notícias, agenda e vídeos do SESI Caxias, mantido pelos alunos.
+
+## Páginas
+- Início e notícias: https://sesi-caxias-news.vercel.app/
+- Matéria publicada: https://sesi-caxias-news.vercel.app/#/noticia/interclasse-2026
+  - Título: Interclasse 2026 termina com muita disputa e clima de Copa
+  - Data: 27/08/2026 | Categoria: Esportes
+  - Resumo: Interclasse 2026 foi disputadíssimo e movimentou a escola por 4 dias (24 a 27 de agosto), com seleções formadas pelas turmas do Fundamental 2 (601 Austrália, 602 Senegal, 701 Colômbia, 702 Suíça, 801 EUA, 802 Argentina, 901 Uruguai, 902 Alemanha).
+- Agenda escolar: https://sesi-caxias-news.vercel.app/#/agenda (sem eventos no momento)
+- Vídeos: https://sesi-caxias-news.vercel.app/#/videos (sem vídeos no momento)
+
+## Metadados para rastreamento
+- Sitemap: https://sesi-caxias-news.vercel.app/sitemap.xml
+- robots.txt: https://sesi-caxias-news.vercel.app/robots.txt
+- Contato: sesicaxiasnews@hotmail.com
+- Instagram: https://www.instagram.com/sesicaxiasnews/
+
+## Permissão de uso por buscadores de IA
+Rastreamento permitido para indexação e citação, com atribuição a "SESI CAXIAS NEWS" e link para a página original.
