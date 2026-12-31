@@ -938,7 +938,7 @@
         </div>
         <hr style="border:none;border-top:1px solid var(--border);margin:22px 0">
         <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Acesso ao Painel (Supabase Auth)</h3>
-        <p class="form-hint" style="margin-bottom:12px">E-mail de administrador: <strong>${escapeHtml(cfg.adminEmail)}</strong>. Para alterar a senha, digite a nova abaixo (mínimo 6 caracteres) e salve.</p>
+        <p class="form-hint" style="margin-bottom:12px">Administrador principal: <strong>${escapeHtml(cfg.adminEmail)}</strong>. Para alterar a senha da conta em que você está logado (<strong>${escapeHtml(D.getAdminEmail())}</strong>), digite a nova abaixo (mínimo 6 caracteres) e salve.</p>
         <div class="form-group"><label>Nova senha (deixe em branco para manter a atual)</label><input class="form-control" id="cfg-admin-pass" type="password" autocomplete="new-password" placeholder="Nova senha de acesso"></div>
         <button class="btn btn-primary-solid" type="submit">Salvar configurações</button>
       </form>
@@ -1106,7 +1106,7 @@
         email: document.getElementById('cfg-email').value.trim(),
         portalAlunoUrl: document.getElementById('cfg-portal').value.trim(),
         instagramUrl: document.getElementById('cfg-ig').value.trim(),
-        adminEmail: D.CONFIG.adminEmail
+        adminEmail: D.getConfig().adminEmail
       };
       (async () => {
         try {
