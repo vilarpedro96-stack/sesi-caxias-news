@@ -133,9 +133,8 @@ window.SESI_CLOUD = (function () {
     return data;
   }
 
-  /* ---------- Gestão de administradores (RPC protegida no banco) ----------
-     Somente o e-mail principal (site_config.admin_email) pode chamar estas
-     funções; a checagem é feita no próprio banco, nunca no navegador. */
+  /* ---------- Gestão de administradores (RPC no banco) ----------
+     As funções exigem usuário autenticado; regras de segurança ficam no banco. */
   async function rpc(fn, args) {
     return request('/rest/v1/rpc/' + encodeURIComponent(fn), {
       method: 'POST',

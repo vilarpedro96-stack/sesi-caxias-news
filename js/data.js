@@ -164,9 +164,7 @@ window.SESI_DATA = (function () {
     const merged = Object.assign({}, CONFIG, c);
     merged.instagramUrl = c.instagram_url || CONFIG.instagramUrl;
     merged.portalAlunoUrl = c.portal_aluno_url || CONFIG.portalAlunoUrl;
-    /* E-mail do administrador principal vem do banco; não é o usuário logado */
     merged.adminEmail = c.admin_email || CONFIG.adminEmail;
-    merged.adminPassword = ''; // senha gerenciada pelo Supabase Auth
     return merged;
   }
 

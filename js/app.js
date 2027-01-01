@@ -90,9 +90,9 @@
     loggedIn: D.isLoggedIn()
   };
 
-  /* O e-mail principal é o único autorizado a gerenciar contas de admin */
-  function isMasterAdmin() {
-    return (D.getAdminEmail() || '').toLowerCase() === (D.getConfig().adminEmail || '').toLowerCase();
+  /* Qualquer administrador autenticado pode gerenciar contas do painel */
+  function canManageAdmins() {
+    return !!state.loggedIn && D.isLoggedIn();
   }
 
   let heroTimer = null;
@@ -449,7 +449,6 @@
   }
 
   function renderAdminLogin() {
-    const cfg = D.getConfig();
     app.innerHTML = `
       <section class="admin-page">
         <div class="login-card">
@@ -461,22 +460,21 @@
             <text x="100" y="142" text-anchor="middle" fill="#C2410C" font-size="13" font-weight="800" font-family="system-ui, sans-serif">CAXIAS</text>
           </svg>
           <h1>Área Administrativa</h1>
-          <p class="subtitle">Painel de gestão de conteúdos e publicações do SESI CAXIAS NEWS</p>
+          <p class="subtitle">Acesso restrito à equipe de publicação do SESI CAXIAS NEWS.</p>
           <form id="login-form" style="text-align:left">
             <div class="form-group">
-              <label for="login-email">E-mail Institucional</label>
-              <input class="form-control" id="login-email" type="email" placeholder="ex: admin@sesi.org.br" required>
+              <label for="login-email">E-mail</label>
+              <input class="form-control" id="login-email" type="email" placeholder="seuemail@exemplo.com" autocomplete="username" required>
             </div>
             <div class="form-group">
-              <label for="login-pass">Senha de Acesso</label>
-              <input class="form-control" id="login-pass" type="password" placeholder="Digite sua senha" required>
+              <label for="login-pass">Senha</label>
+              <input class="form-control" id="login-pass" type="password" placeholder="Digite sua senha" autocomplete="current-password" required>
             </div>
             <div class="form-error" id="login-error">E-mail ou senha incorretos.</div>
-            <button class="btn btn-primary-solid" type="submit">Entrar no Painel</button>
+            <button class="btn btn-primary-solid" type="submit">Entrar</button>
           </form>
           <div class="login-footer">
             <button type="button" data-nav="inicio">Voltar para o site</button>
-            <p class="form-hint" style="margin-top:12px">Acesso inicial: <strong>admin@sesi.org.br</strong> / <strong>sesi2026</strong><br>(altere a senha nas Configurações do painel)</p>
           </div>
         </div>
       </section>`;
@@ -493,7 +491,7 @@
         await D.login(email, pass);
         state.loggedIn = true;
         renderAdmin();
-        toast('Bem-vindo ao painel!', 'success');
+        toast('Login realizado.', 'success');
       } catch (error) {
         err.textContent = error.message || 'E-mail ou senha incorretos.';
         err.classList.add('show');
@@ -536,7 +534,7 @@
       await D.logout();
       state.loggedIn = false;
       renderAdmin();
-      toast('Você saiu do painel.');
+      toast('Sessão encerrada.');
     });
     if (state.adminEditingId !== null && state.adminTab === 'noticias') bindNewsForm();
     if (state.adminTab === 'config') loadAdmins();
@@ -561,14 +559,15 @@
   function renderAdminsList() {
     const box = document.getElementById('admins-list');
     if (!box) return;
-    const master = (D.getConfig().adminEmail || '').toLowerCase();
+    const me = (D.getAdminEmail() || '').toLowerCase();
     if (!state.admins.length) { box.innerHTML = '<p class="form-hint">Nenhum administrador encontrado.</p>'; return; }
     box.innerHTML = `<div class="admin-list" style="margin-top:12px">${state.admins.map(a => {
-      const principal = (a.email || '').toLowerCase() === master;
+      const isMe = (a.email || '').toLowerCase() === me;
+      const created = String(a.created_at || '').slice(0, 10).split('-').reverse().join('/');
       return `<div class="admin-item">
-        <div class="admin-item-info"><strong>${escapeHtml(a.email)}</strong><span>${principal ? 'Administrador principal' : 'Administrador'} • desde ${escapeHtml(String(a.created_at || '').slice(0, 10).split('-').reverse().join('/'))}</span></div>
-        <div class="admin-item-actions">${principal
-          ? '<span class="form-hint">Principal</span>'
+        <div class="admin-item-info"><strong>${escapeHtml(a.email)}</strong><span>${isMe ? 'Sua conta' : 'Administrador'}${created ? ' • desde ' + escapeHtml(created) : ''}</span></div>
+        <div class="admin-item-actions">${isMe
+          ? '<span class="form-hint">Conta atual</span>'
           : `<button class="btn btn-danger btn-sm" type="button" data-remove-admin="${escapeHtml(a.email)}">Remover</button>`}</div>
       </div>`;
     }).join('')}</div>`;
@@ -937,24 +936,24 @@
           <input class="form-control" id="cfg-ig" type="url" placeholder="https://www.instagram.com/sesicaxiasnews/" value="${escapeHtml(cfg.instagramUrl || '')}">
         </div>
         <hr style="border:none;border-top:1px solid var(--border);margin:22px 0">
-        <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Acesso ao Painel (Supabase Auth)</h3>
-        <p class="form-hint" style="margin-bottom:12px">Administrador principal: <strong>${escapeHtml(cfg.adminEmail)}</strong>. Para alterar a senha da conta em que você está logado (<strong>${escapeHtml(D.getAdminEmail())}</strong>), digite a nova abaixo (mínimo 6 caracteres) e salve.</p>
+        <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Senha de acesso</h3>
+        <p class="form-hint" style="margin-bottom:12px">Para alterar a senha da conta em uso (<strong>${escapeHtml(D.getAdminEmail())}</strong>), digite a nova senha abaixo e salve.</p>
         <div class="form-group"><label>Nova senha (deixe em branco para manter a atual)</label><input class="form-control" id="cfg-admin-pass" type="password" autocomplete="new-password" placeholder="Nova senha de acesso"></div>
         <button class="btn btn-primary-solid" type="submit">Salvar configurações</button>
       </form>
       <hr style="border:none;border-top:1px solid var(--border);margin:28px 0">
       <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Administradores do painel</h3>
-      ${isMasterAdmin() ? `
-        <p class="form-hint" style="margin-bottom:12px">Adicione mais pessoas com acesso para editar notícias, agenda, vídeos e imagens. Somente o administrador principal (<strong>${escapeHtml(cfg.adminEmail)}</strong>) pode adicionar ou remover contas.</p>
+      ${canManageAdmins() ? `
+        <p class="form-hint" style="margin-bottom:12px">Cadastre ou remova contas com acesso ao painel. Cada administrador entra com o próprio e-mail e senha.</p>
         <form id="admin-add-form" style="max-width:640px">
           <div class="form-success" id="admin-add-success"></div>
           <div class="form-error" id="admin-add-error"></div>
-          <div class="form-group"><label>E-mail do novo administrador</label><input class="form-control" id="new-admin-email" type="email" placeholder="ex: redacao@sesi.org.br" required></div>
+          <div class="form-group"><label>E-mail do novo administrador</label><input class="form-control" id="new-admin-email" type="email" placeholder="nome@exemplo.com" required></div>
           <div class="form-group"><label>Senha inicial (mínimo 6 caracteres)</label><input class="form-control" id="new-admin-pass" type="password" autocomplete="new-password" minlength="6" required></div>
           <button class="btn btn-primary-solid" type="submit">Adicionar administrador</button>
         </form>
         <div id="admins-list" style="max-width:640px"></div>` : `
-        <p class="form-hint">Você tem acesso editorial. Para adicionar ou remover administradores, entre com a conta principal <strong>${escapeHtml(cfg.adminEmail)}</strong>.</p>
+        <p class="form-hint">Entre no painel para gerenciar administradores.</p>
         <div id="admins-list" style="max-width:640px"></div>`}
       <hr style="border:none;border-top:1px solid var(--border);margin:28px 0">
       <h3 style="font-size:16px;font-weight:800;margin-bottom:8px">Backup e restauração</h3>
@@ -1016,7 +1015,7 @@
     const delNews = e.target.closest('[data-delete-news]');
     if (delNews && confirm('Excluir esta notícia? Esta ação não pode ser desfeita.')) {
       D.setNews(D.getNews().filter(n => n.id !== delNews.dataset.deleteNews))
-        .then(() => { renderAdminPanel(); toast('Notícia excluída do banco.'); })
+        .then(() => { renderAdminPanel(); toast('Notícia excluída.'); })
         .catch(err => toast(err.message || 'Erro ao excluir notícia.'));
       return;
     }
@@ -1035,7 +1034,7 @@
     const delEvent = e.target.closest('[data-delete-event]');
     if (delEvent) {
       D.setEvents(D.getEvents().filter(x => x.id !== delEvent.dataset.deleteEvent))
-        .then(() => { renderAdminPanel(); toast('Evento excluído do banco.'); })
+        .then(() => { renderAdminPanel(); toast('Evento excluído.'); })
         .catch(err => toast(err.message || 'Erro ao excluir evento.'));
       return;
     }
@@ -1045,7 +1044,7 @@
     const delVideo = e.target.closest('[data-delete-video]');
     if (delVideo) {
       D.setVideos(D.getVideos().filter(x => x.id !== delVideo.dataset.deleteVideo))
-        .then(() => { renderAdminPanel(); toast('Vídeo excluído do banco.'); })
+        .then(() => { renderAdminPanel(); toast('Vídeo excluído.'); })
         .catch(err => toast(err.message || 'Erro ao excluir vídeo.'));
       return;
     }
@@ -1064,7 +1063,7 @@
     }
     if (e.target.closest('#btn-import')) { document.getElementById('import-file').click(); return; }
     if (e.target.closest('#btn-reset') && confirm('Restaurar todos os dados originais? Suas alterações serão perdidas.')) {
-      D.resetAll().then(() => { renderAdminPanel(); toast('Dados originais restaurados no banco.', 'success'); })
+      D.resetAll().then(() => { renderAdminPanel(); toast('Dados originais restaurados.', 'success'); })
         .catch(err => toast(err.message || 'Erro ao restaurar dados.'));
       return;
     }
@@ -1083,7 +1082,7 @@
         time: document.getElementById('ev-time').value.trim()
       };
       const list = D.getEvents(); list.push(ev);
-      D.setEvents(list).then(() => { renderAdminPanel(); toast('Evento salvo no banco!', 'success'); })
+      D.setEvents(list).then(() => { renderAdminPanel(); toast('Evento salvo.', 'success'); })
         .catch(err => toast(err.message || 'Erro ao salvar evento.'));
     } else if (e.target.id === 'video-form') {
       e.preventDefault();
@@ -1096,7 +1095,7 @@
         thumbnail: document.getElementById('vid-thumb').value.trim()
       };
       const list = D.getVideos(); list.unshift(v);
-      D.setVideos(list).then(() => { renderAdminPanel(); toast('Vídeo salvo no banco!', 'success'); })
+      D.setVideos(list).then(() => { renderAdminPanel(); toast('Vídeo salvo.', 'success'); })
         .catch(err => toast(err.message || 'Erro ao salvar vídeo.'));
     } else if (e.target.id === 'config-form') {
       e.preventDefault();
@@ -1115,7 +1114,7 @@
           document.getElementById('cfg-admin-pass').value = '';
           const ok = document.getElementById('config-success');
           ok.textContent = 'Configurações salvas no banco de dados!'; ok.classList.add('show');
-          toast('Configurações salvas no banco!', 'success');
+          toast('Configurações salvas.', 'success');
         } catch (err) { toast(err.message || 'Erro ao salvar configurações.'); }
       })();
     } else if (e.target.id === 'admin-add-form') {
@@ -1134,7 +1133,7 @@
           e.target.reset();
           ok.textContent = `Administrador ${email} criado! Ele já pode entrar no painel com este e-mail e senha.`;
           ok.classList.add('show');
-          toast('Novo administrador adicionado!', 'success');
+          toast('Administrador adicionado.', 'success');
           await loadAdmins();
         } catch (error) {
           err.textContent = error.message || 'Não foi possível adicionar o administrador.';
@@ -1165,7 +1164,7 @@
           if (data.videos) D.setVideos(data.videos);
           if (data.config) D.setConfig(data.config);
           renderAdminPanel();
-          toast('Backup importado e sincronizado com o banco!', 'success');
+          toast('Backup importado.', 'success');
         } catch (err) { toast('Arquivo de backup inválido.'); }
       };
       reader.readAsText(e.target.files[0]);

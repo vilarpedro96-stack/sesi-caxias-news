@@ -92,11 +92,11 @@ on conflict (id) do nothing;
 
 /* ==========================================================================
    Gestão de administradores (aba Configurações do painel)
-   Requer pgcrypto (já habilitado no Supabase) e que o chamador seja o
-   e-mail principal definido em site_config.admin_email.
+   Qualquer administrador autenticado pode listar/adicionar/remover contas.
+   A proteção real fica no banco (auth.uid() obrigatório + RLS nas tabelas).
    ========================================================================== */
 
-create or replace function public.admin_require_master()
+create or replace function public.admin_require_auth()
 returns text
 language plpgsql
 security definer
@@ -104,12 +104,10 @@ set search_path = public, auth, extensions
 as $$
 declare
   v_caller text;
-  v_master text;
 begin
   select lower(email) into v_caller from auth.users where id = auth.uid();
-  select lower(admin_email) into v_master from public.site_config order by id limit 1;
-  if v_caller is null or v_caller is distinct from v_master then
-    raise exception 'Somente o administrador principal pode gerenciar administradores.';
+  if v_caller is null then
+    raise exception 'Acesso não autorizado.';
   end if;
   return v_caller;
 end;
@@ -122,7 +120,7 @@ security definer
 set search_path = public, auth, extensions
 as $$
 begin
-  perform public.admin_require_master();
+  perform public.admin_require_auth();
   return query select u.id, u.email::text, u.created_at from auth.users u
                where u.email is not null order by u.created_at asc;
 end;
@@ -138,7 +136,7 @@ declare
   v_email text := lower(trim(coalesce(p_email, '')));
   v_id uuid := gen_random_uuid();
 begin
-  perform public.admin_require_master();
+  perform public.admin_require_auth();
   if v_email !~ '^[^@[:space:]]+@[^@[:space:]]+\.[^@[:space:]]+$' then
     raise exception 'Informe um e-mail válido.';
   end if;
@@ -183,12 +181,16 @@ set search_path = public, auth, extensions
 as $$
 declare
   v_email text := lower(trim(coalesce(p_email, '')));
-  v_master text;
+  v_caller text;
+  v_count int;
 begin
-  perform public.admin_require_master();
-  select lower(admin_email) into v_master from public.site_config order by id limit 1;
-  if v_email = v_master then
-    raise exception 'O administrador principal não pode ser removido.';
+  v_caller := public.admin_require_auth();
+  if v_email = v_caller then
+    raise exception 'Você não pode remover a própria conta enquanto estiver conectado.';
+  end if;
+  select count(*) into v_count from auth.users where email is not null;
+  if v_count <= 1 then
+    raise exception 'Não é possível remover o último administrador.';
   end if;
   delete from auth.identities where lower(provider_id) = v_email and provider = 'email';
   delete from auth.users where lower(email) = v_email;
@@ -196,7 +198,7 @@ begin
 end;
 $$;
 
-revoke all on function public.admin_require_master() from public, anon, authenticated;
+revoke all on function public.admin_require_auth() from public, anon, authenticated;
 revoke all on function public.admin_list() from public, anon;
 revoke all on function public.admin_add(text, text) from public, anon;
 revoke all on function public.admin_remove(text) from public, anon;
